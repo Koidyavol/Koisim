@@ -9,21 +9,42 @@ on:
       - 'project.godot'
       - 'assets/**'
       - 'export_presets.cfg'
+      - '.github/workflows/build-apk.yml'
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK components
+        run: |
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;23.2.8568313"
+
       - name: Setup Godot
         uses: chickensoft-games/setup-godot@v1
         with:
           version: 4.4.1
           use-dotnet: false
+
       - name: Install export templates
         run: godot --headless --editor --quit --install-android-build-template
+
       - name: Export APK
         run: godot --headless --path . --export-debug Android KoiLife.apk
+
+      - name: Verify APK exists
+        run: test -s KoiLife.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
