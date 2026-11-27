@@ -41,8 +41,13 @@ jobs:
           version: 4.4.1
           use-dotnet: false
 
-      - name: Install export templates
-        run: godot --headless --editor --quit --install-android-build-template
+      - name: Install matching Godot export templates
+        run: |
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
+          wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz -O templates.tpz
+          unzip -q templates.tpz
+          cp templates/android_debug.apk "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_debug.apk"
+          cp templates/android_release.apk "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_release.apk"
 
       - name: Export APK
         run: godot --headless --path . --export-debug Android KoiLife.apk
