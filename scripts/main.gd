@@ -137,7 +137,7 @@ func show_prolog(n: String, g: String):
 	image.custom_minimum_size = Vector2(0, 420)
 	image.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVER
+	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	if ResourceLoader.exists(PROLOG_IMAGE):
 		image.texture = load(PROLOG_IMAGE)
 	root.add_child(image)
