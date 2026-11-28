@@ -315,8 +315,37 @@ func show_main_menu(n: String, g: String):
 
 func show_npc_profile(index: int):
 	var dialog = AcceptDialog.new()
-	dialog.title = NPC_NAMES[index]
-	dialog.dialog_text = "Nama: " + NPC_NAMES[index] + "\\nUmur: 18 tahun\\nKesehatan: 100\\nKecerdasan: " + str(40 + index * 3) + "\\nKekuatan: " + str(45 + index * 2) + "\\nKebahagiaan: 70\\nKarisma: " + str(50 + index)
+	dialog.title = "Profil Warga"
+	dialog.dialog_text = ""
+	dialog.min_size = Vector2i(340, 500)
+	var box = VBoxContainer.new()
+	box.add_theme_constant_override("separation", 12)
+	dialog.add_child(box)
+	var portrait = TextureRect.new()
+	portrait.custom_minimum_size = Vector2(180, 180)
+	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	if ResourceLoader.exists(NPC_IMAGES[index]):
+		portrait.texture = load(NPC_IMAGES[index])
+	box.add_child(portrait)
+	var name_label = Label.new()
+	name_label.text = NPC_NAMES[index]
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_label.add_theme_font_size_override("font_size", 24)
+	name_label.add_theme_color_override("font_color", ACCENT)
+	box.add_child(name_label)
+	var age = Label.new()
+	age.text = "Umur: 18 tahun"
+	age.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(age)
+	var stats_box = VBoxContainer.new()
+	stats_box.add_theme_constant_override("separation", 8)
+	box.add_child(stats_box)
+	add_stat_bar(stats_box, "Kesehatan", 100, Color("#ef7373"))
+	add_stat_bar(stats_box, "Kecerdasan", 40 + index * 3, Color("#7c9cff"))
+	add_stat_bar(stats_box, "Kekuatan", 45 + index * 2, Color("#f59e0b"))
+	add_stat_bar(stats_box, "Kebahagiaan", 70, Color("#f472b6"))
+	add_stat_bar(stats_box, "Karisma", 50 + index, Color("#a78bfa"))
 	add_child(dialog)
 	dialog.popup_centered()
 	dialog.confirmed.connect(func(): dialog.queue_free())
