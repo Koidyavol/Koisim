@@ -43,7 +43,8 @@ var school_club = "Belum ikut"
 var school_subjects = ["Matematika","Bahasa","Sains","Sejarah","Ekonomi"]
 var school_subject_scores = {"Matematika":60,"Bahasa":65,"Sains":60,"Sejarah":60,"Ekonomi":60}
 var school_log = "Belum ada aktivitas sekolah."
-\nvar school_type := "SMA"
+
+var school_type := "SMA"
 var school_major := "Umum"
 var school_grade := 10
 var school_scores := {"Matematika": 60, "Bahasa": 65, "Sains": 60, "Sejarah": 60, "Ekonomi": 60}
@@ -51,7 +52,8 @@ var school_events := ["Guru memberi tugas kelompok", "Ada kuis mendadak", "Persi
 var npc_schools: Array[Dictionary] = []
 var npc_school_activities: Array[String] = []
 var school_action_used := false
-var school_event_today := ""\nvar school_activity_choices = ["Belajar Matematika","Belajar Bahasa","Belajar Sains","Belajar Sejarah","Belajar Ekonomi","Mengerjakan tugas","Ikut klub","Istirahat saat jam kosong"]
+var school_event_today := ""
+var school_activity_choices = ["Belajar Matematika","Belajar Bahasa","Belajar Sains","Belajar Sejarah","Belajar Ekonomi","Mengerjakan tugas","Ikut klub","Istirahat saat jam kosong"]
 var activity_pool := ["Belajar di perpustakaan", "Bekerja di toko", "Membantu keluarga", "Berjalan di desa", "Berbelanja di pasar", "Berlatih olahraga", "Memasak di rumah", "Mengunjungi teman", "Bersantai di taman", "Membersihkan rumah", "Membaca buku", "Memancing di sungai", "Menjaga kebun", "Mengikuti kegiatan desa", "Beristirahat di rumah"]
 
 func _ready():
@@ -515,3 +517,45 @@ func roll_school_activities():
 	if school_tasks.size()>3:
 		school_tasks.pop_front()
 
+
+func clear_screen():
+	for child in get_children():
+		child.queue_free()
+
+func panel_style(color: Color = PANEL, radius: int = 16) -> StyleBoxFlat:
+	var style = StyleBoxFlat.new()
+	style.bg_color = color
+	style.corner_radius_top_left = radius
+	style.corner_radius_top_right = radius
+	style.corner_radius_bottom_left = radius
+	style.corner_radius_bottom_right = radius
+	style.content_margin_left = 16
+	style.content_margin_right = 16
+	style.content_margin_top = 16
+	style.content_margin_bottom = 16
+	return style
+
+func add_stat_bar(parent: Control, stat_name: String, value: int, color: Color):
+	var row = VBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	parent.add_child(row)
+	var label = Label.new()
+	label.text = stat_name + " • " + str(value) + "%"
+	row.add_child(label)
+	var bar = ProgressBar.new()
+	bar.min_value = 0
+	bar.max_value = 100
+	bar.value = value
+	bar.custom_minimum_size.y = 16
+	bar.show_percentage = false
+	row.add_child(bar)
+
+func show_classmates():
+	show_npc_profile(0)
+
+func show_menu_notice(menu_name: String):
+	var dialog = AcceptDialog.new()
+	dialog.title = menu_name
+	dialog.dialog_text = "Menu " + menu_name + " belum tersedia."
+	add_child(dialog)
+	dialog.popup_centered()
