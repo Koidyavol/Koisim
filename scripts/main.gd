@@ -38,6 +38,10 @@ var school_major := "Umum"
 var school_grade := 10
 var school_scores := {"Matematika": 60, "Bahasa": 65, "Sains": 60, "Produktif": 65}
 var school_events := ["Guru memberi tugas kelompok", "Ada kuis mendadak", "Persiapan festival sekolah", "Kegiatan olahraga antarkelas", "Presentasi proyek", "Perpustakaan mengadakan kegiatan"]
+var npc_schools: Array[Dictionary] = []
+var npc_school_activities: Array[String] = []
+var school_action_used := false
+var school_event_today := ""
 var activity_pool := ["Belajar di perpustakaan", "Bekerja di toko", "Membantu keluarga", "Berjalan di desa", "Berbelanja di pasar", "Berlatih olahraga", "Memasak di rumah", "Mengunjungi teman", "Bersantai di taman", "Membersihkan rumah", "Membaca buku", "Memancing di sungai", "Menjaga kebun", "Mengikuti kegiatan desa", "Beristirahat di rumah"]
 
 func _ready():
@@ -311,7 +315,7 @@ func show_main_menu(n: String, g: String):
 		npc_name.add_theme_font_size_override("font_size", 18)
 		info.add_child(npc_name)
 		var desc = Label.new()
-		desc.text = "Siswa desa • 15 tahun"
+		desc.text = "Siswa kelas 10 • 15 tahun"
 		desc.add_theme_color_override("font_color", MUTED)
 		info.add_child(desc)
 		var details = Button.new()
@@ -388,53 +392,88 @@ func show_school_menu():
 	var dialog = AcceptDialog.new()
 	dialog.title = "Sekolah • Kelas " + str(school_grade)
 	dialog.dialog_text = ""
-	dialog.min_size = Vector2i(360, 520)
+	dialog.min_size = Vector2i(360, 600)
 	var box = VBoxContainer.new()
-	box.add_theme_constant_override("separation", 12)
+	box.add_theme_constant_override("separation", 10)
 	dialog.add_child(box)
 	var intro = Label.new()
-	intro.text = "Umur 15 • Kelas 10\
-Sekolah: " + (school_type if school_type != "" else "Belum dipilih") + "\
-Jurusan: " + school_major
+	intro.text = "Umur 15 • Kelas 10\\nSekolah: " + (school_type if school_type != "" else "Belum dipilih") + "\\nJurusan: " + school_major
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(intro)
 	var score_label = Label.new()
-	score_label.text = "Nilai: Matematika %d • Bahasa %d • Sains %d • Produktif %d" % [school_scores["Matematika"], school_scores["Bahasa"], school_scores["Sains"], school_scores["Produktif"]]
+	score_label.text = "Nilai\\nMatematika %d • Bahasa %d • Sains %d • Produktif %d" % [school_scores["Matematika"], school_scores["Bahasa"], school_scores["Sains"], school_scores["Produktif"]]
 	score_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(score_label)
 	var event_label = Label.new()
-	event_label.text = "Event turn ini: " + school_events[randi() % school_events.size()]
+	event_label.text = "Event: " + (school_event_today if school_event_today != "" else school_events[randi() % school_events.size()])
 	event_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(event_label)
-	var choose = Button.new()
-	choose.text = "Pilih SMA"
-	choose.pressed.connect(func(): school_type = "SMA"; school_major = "Umum"; dialog.queue_free(); show_school_menu())
-	box.add_child(choose)
-	var vocational = Button.new()
-	vocational.text = "Pilih SMK • TKJ"
-	vocational.pressed.connect(func(): school_type = "SMK"; school_major = "TKJ"; dialog.queue_free(); show_school_menu())
-	box.add_child(vocational)
-	var vocational2 = Button.new()
-	vocational2.text = "Pilih SMK • RPL"
-	vocational2.pressed.connect(func(): school_type = "SMK"; school_major = "RPL"; dialog.queue_free(); show_school_menu())
-	box.add_child(vocational2)
+	for choice in ["SMA", "SMK • TKJ", "SMK • RPL", "SMK • Akuntansi", "SMK • Desain"]:
+		var btn = Button.new()
+		btn.text = "Pilih " + choice
+		btn.pressed.connect(func():
+			school_type = "SMA" if choice == "SMA" else "SMK"
+			school_major = "Umum" if choice == "SMA" else choice.replace("SMK • ", "")
+			dialog.queue_free()
+			show_school_menu()
+		)
+		box.add_child(btn)
 	var study = Button.new()
-	study.text = "Belajar (naik nilai)"
+	study.text = "Belajar • +nilai"
+	study.disabled = school_action_used
 	study.pressed.connect(func():
-		for key in school_scores: school_scores[key] = min(100, school_scores[key] + randi_range(2, 5))
-		dialog.queue_free(); show_school_menu()
+		if not school_action_used:
+			for key in school_scores:
+				school_scores[key] = min(100, school_scores[key] + randi_range(2, 5))
+			school_action_used = true
+			dialog.queue_free()
+			show_school_menu()
 	)
 	box.add_child(study)
-	var end_year = Button.new()
-	end_year.text = "Naik tahun sekolah (kelas berikutnya)"
-	end_year.pressed.connect(func():
-		school_grade = min(12, school_grade + 1)
-		dialog.queue_free(); show_school_menu()
+	var club = Button.new()
+	club.text = "Ikut ekstrakurikuler"
+	club.disabled = school_action_used
+	club.pressed.connect(func():
+		if not school_action_used:
+			school_action_used = true
+			school_scores["Kebugaran"] = min(100, school_scores.get("Kebugaran", 50) + 3)
+			dialog.queue_free()
+			show_school_menu()
 	)
-	box.add_child(end_year)
+	box.add_child(club)
+	var classmates = Button.new()
+	classmates.text = "Lihat aktivitas teman sekelas"
+	classmates.pressed.connect(func():
+		dialog.queue_free()
+		show_classmates()
+	)
+	box.add_child(classmates)
+	var close = Button.new()
+	close.text = "Tutup"
+	close.pressed.connect(func(): dialog.queue_free())
+	box.add_child(close)
 	add_child(dialog)
 	dialog.popup_centered()
-	dialog.confirmed.connect(func(): dialog.queue_free())
+
+func show_classmates():
+	var dialog = AcceptDialog.new()
+	dialog.title = "Teman sekelas • Kelas 10"
+	dialog.dialog_text = ""
+	dialog.min_size = Vector2i(350, 500)
+	var box = VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	dialog.add_child(box)
+	for i in range(10):
+		var row = Label.new()
+		row.text = NPC_NAMES[i] + " • " + npc_schools[i]["school"] + "\\n" + npc_school_activities[i] + " • nilai " + str(npc_schools[i]["scores"])
+		row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		box.add_child(row)
+	var close = Button.new()
+	close.text = "Tutup"
+	close.pressed.connect(func(): dialog.queue_free())
+	box.add_child(close)
+	add_child(dialog)
+	dialog.popup_centered()
 
 func show_menu_notice(menu_name: String):
 	var dialog = AcceptDialog.new()
