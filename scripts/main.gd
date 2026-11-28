@@ -303,7 +303,7 @@ func show_main_menu(n: String, g: String):
 		npc_name.add_theme_font_size_override("font_size", 18)
 		info.add_child(npc_name)
 		var desc = Label.new()
-		desc.text = "Warga desa • 18 tahun\n" + npc_activities[i]
+		desc.text = "Warga desa • 18 tahun"
 		desc.add_theme_color_override("font_color", MUTED)
 		info.add_child(desc)
 		var details = Button.new()
@@ -361,7 +361,7 @@ func show_npc_profile(index: int):
 	name_label.add_theme_color_override("font_color", ACCENT)
 	box.add_child(name_label)
 	var age = Label.new()
-	age.text = "Umur: 18 tahun  •  Turn " + str(npc_turn)\n"Aktivitas: " + npc_activities[index]
+	age.text = "Umur: 18 tahun  •  Turn " + str(npc_turn) + "\\nAktivitas: " + npc_activities[index]
 	age.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(age)
 	var stats_box = VBoxContainer.new()
