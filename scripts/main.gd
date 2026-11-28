@@ -38,7 +38,7 @@ var school_major := "Umum"
 var school_grade := 10
 var school_scores := {"Matematika": 60, "Bahasa": 65, "Sains": 60, "Produktif": 65}
 var school_events := ["Guru memberi tugas kelompok", "Ada kuis mendadak", "Persiapan festival sekolah", "Kegiatan olahraga antarkelas", "Presentasi proyek", "Perpustakaan mengadakan kegiatan"]
-var activity_pool :="Belajar di perpustakaan", "Bekerja di toko", "Membantu keluarga", "Berjalan di desa", "Berbelanja di pasar", "Berlatih olahraga", "Memasak di rumah", "Mengunjungi teman", "Bersantai di taman", "Membersihkan rumah", "Membaca buku", "Memancing di sungai", "Menjaga kebun", "Mengikuti kegiatan desa", "Beristirahat di rumah"]
+var activity_pool := ["Belajar di perpustakaan", "Bekerja di toko", "Membantu keluarga", "Berjalan di desa", "Berbelanja di pasar", "Berlatih olahraga", "Memasak di rumah", "Mengunjungi teman", "Bersantai di taman", "Membersihkan rumah", "Membaca buku", "Memancing di sungai", "Menjaga kebun", "Mengikuti kegiatan desa", "Beristirahat di rumah"]
 
 func _ready():
 	build_creation_screen()
@@ -259,7 +259,10 @@ func show_main_menu(n: String, g: String):
 	menu_button.pressed.connect(func(): popup.popup(Rect2i(menu_button.get_global_position(), Vector2(220, 0))))
 	popup.id_pressed.connect(func(id):
 		var choices = ["Sekolah", "Pekerjaan", "Hubungan", "Lingkungan", "Aktivitas"]
-		if choices[id] == "Sekolah":\n\t\t\tshow_school_menu()\n\t\telse:\n\t\t\tshow_menu_notice(choices[id])
+		if choices[id] == "Sekolah":
+			show_school_menu()
+		else:
+			show_menu_notice(choices[id])
 	)
 
 	var stats_title = Label.new()
@@ -381,7 +384,59 @@ func show_npc_profile(index: int):
 	dialog.popup_centered()
 	dialog.confirmed.connect(func(): dialog.queue_free())
 
-func show_school_menu():\n\tvar dialog = AcceptDialog.new()\n\tdialog.title = "Sekolah • Kelas " + str(school_grade)\n\tdialog.dialog_text = ""\n\tdialog.min_size = Vector2i(360, 520)\n\tvar box = VBoxContainer.new()\n\tbox.add_theme_constant_override("separation", 12)\n\tdialog.add_child(box)\n\tvar intro = Label.new()\n\tintro.text = "Umur 15 • Kelas 10\\nSekolah: " + (school_type if school_type != "" else "Belum dipilih") + "\\nJurusan: " + school_major\n\tintro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART\n\tbox.add_child(intro)\n\tvar score_label = Label.new()\n\tscore_label.text = "Nilai: Matematika %d • Bahasa %d • Sains %d • Produktif %d" % [school_scores["Matematika"], school_scores["Bahasa"], school_scores["Sains"], school_scores["Produktif"]]\n\tscore_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART\n\tbox.add_child(score_label)\n\tvar event_label = Label.new()\n\tevent_label.text = "Event turn ini: " + school_events[randi() % school_events.size()]\n\tevent_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART\n\tbox.add_child(event_label)\n\tvar choose = Button.new()\n\tchoose.text = "Pilih SMA"\n\tchoose.pressed.connect(func(): school_type = "SMA"; school_major = "Umum"; dialog.queue_free(); show_school_menu())\n\tbox.add_child(choose)\n\tvar vocational = Button.new()\n\tvocational.text = "Pilih SMK • TKJ"\n\tvocational.pressed.connect(func(): school_type = "SMK"; school_major = "TKJ"; dialog.queue_free(); show_school_menu())\n\tbox.add_child(vocational)\n\tvar vocational2 = Button.new()\n\tvocational2.text = "Pilih SMK • RPL"\n\tvocational2.pressed.connect(func(): school_type = "SMK"; school_major = "RPL"; dialog.queue_free(); show_school_menu())\n\tbox.add_child(vocational2)\n\tvar study = Button.new()\n\tstudy.text = "Belajar (naik nilai)"\n\tstudy.pressed.connect(func():\n\t\tfor key in school_scores: school_scores[key] = min(100, school_scores[key] + randi_range(2, 5))\n\t\tdialog.queue_free(); show_school_menu()\n\t)\n\tbox.add_child(study)\n\tvar end_year = Button.new()\n\tend_year.text = "Naik tahun sekolah (kelas berikutnya)"\n\tend_year.pressed.connect(func():\n\t\tschool_grade = min(12, school_grade + 1)\n\t\tdialog.queue_free(); show_school_menu()\n\t)\n\tbox.add_child(end_year)\n\tadd_child(dialog)\n\tdialog.popup_centered()\n\tdialog.confirmed.connect(func(): dialog.queue_free())\n\nfunc show_menu_notice(menu_name: String):
+func show_school_menu():
+	var dialog = AcceptDialog.new()
+	dialog.title = "Sekolah • Kelas " + str(school_grade)
+	dialog.dialog_text = ""
+	dialog.min_size = Vector2i(360, 520)
+	var box = VBoxContainer.new()
+	box.add_theme_constant_override("separation", 12)
+	dialog.add_child(box)
+	var intro = Label.new()
+	intro.text = "Umur 15 • Kelas 10\
+Sekolah: " + (school_type if school_type != "" else "Belum dipilih") + "\
+Jurusan: " + school_major
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(intro)
+	var score_label = Label.new()
+	score_label.text = "Nilai: Matematika %d • Bahasa %d • Sains %d • Produktif %d" % [school_scores["Matematika"], school_scores["Bahasa"], school_scores["Sains"], school_scores["Produktif"]]
+	score_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(score_label)
+	var event_label = Label.new()
+	event_label.text = "Event turn ini: " + school_events[randi() % school_events.size()]
+	event_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(event_label)
+	var choose = Button.new()
+	choose.text = "Pilih SMA"
+	choose.pressed.connect(func(): school_type = "SMA"; school_major = "Umum"; dialog.queue_free(); show_school_menu())
+	box.add_child(choose)
+	var vocational = Button.new()
+	vocational.text = "Pilih SMK • TKJ"
+	vocational.pressed.connect(func(): school_type = "SMK"; school_major = "TKJ"; dialog.queue_free(); show_school_menu())
+	box.add_child(vocational)
+	var vocational2 = Button.new()
+	vocational2.text = "Pilih SMK • RPL"
+	vocational2.pressed.connect(func(): school_type = "SMK"; school_major = "RPL"; dialog.queue_free(); show_school_menu())
+	box.add_child(vocational2)
+	var study = Button.new()
+	study.text = "Belajar (naik nilai)"
+	study.pressed.connect(func():
+		for key in school_scores: school_scores[key] = min(100, school_scores[key] + randi_range(2, 5))
+		dialog.queue_free(); show_school_menu()
+	)
+	box.add_child(study)
+	var end_year = Button.new()
+	end_year.text = "Naik tahun sekolah (kelas berikutnya)"
+	end_year.pressed.connect(func():
+		school_grade = min(12, school_grade + 1)
+		dialog.queue_free(); show_school_menu()
+	)
+	box.add_child(end_year)
+	add_child(dialog)
+	dialog.popup_centered()
+	dialog.confirmed.connect(func(): dialog.queue_free())
+
+func show_menu_notice(menu_name: String):
 	var dialog = AcceptDialog.new()
 	dialog.title = menu_name
 	dialog.dialog_text = menu_name + " belum tersedia. Sistem ini akan ditambahkan berikutnya."
