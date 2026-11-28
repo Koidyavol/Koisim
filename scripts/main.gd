@@ -33,6 +33,8 @@ var player_name := ""
 var player_gender := "Laki-laki"
 var npc_turn := 1
 var npc_activities: Array[String] = []
+const SCHOOL_IMAGE = "res://assets/sekolah/sma/sma.jpg"
+
 var school_type := ""
 var school_major := "Umum"
 var school_grade := 10
@@ -405,6 +407,13 @@ func show_school_menu():
 	intro.text = "Umur 15 • Kelas 10\\nSekolah: " + (school_type if school_type != "" else "Belum dipilih") + "\\nJurusan: " + school_major
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(intro)
+	var school_image = TextureRect.new()
+	school_image.custom_minimum_size = Vector2(0, 180)
+	school_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	school_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	if ResourceLoader.exists(SCHOOL_IMAGE):
+		school_image.texture = load(SCHOOL_IMAGE)
+	box.add_child(school_image)
 	var score_label = Label.new()
 	score_label.text = "Nilai\\nMatematika %d • Bahasa %d • Sains %d • Produktif %d" % [school_scores["Matematika"], school_scores["Bahasa"], school_scores["Sains"], school_scores["Produktif"]]
 	score_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
