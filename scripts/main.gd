@@ -23,8 +23,11 @@ var school_log = "Belum ada aktivitas."
 var school_event_today = "Belum dimulai"
 var npc_activities = []
 var npc_school_activities = []
+var npc_portrait_paths = []
 
 func _ready():
+	for i in range(NPC_NAMES.size()):
+		npc_portrait_paths.append("res://assets/npc/portraits/npc_" + str(i+1) + ".svg")
 	build_creation_screen()
 
 func clear_screen():
@@ -149,11 +152,22 @@ func show_main_menu():
 	residents.text = "WARGA / TEMAN SEKOLAH"
 	root.add_child(residents)
 	for i in range(NPC_NAMES.size()):
+		var card = HBoxContainer.new()
+		card.custom_minimum_size.y = 100
+		root.add_child(card)
+		var portrait = TextureRect.new()
+		portrait.custom_minimum_size = Vector2(84, 84)
+		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		if ResourceLoader.exists(npc_portrait_paths[i]):
+			portrait.texture = load(npc_portrait_paths[i])
+		card.add_child(portrait)
 		var b = Button.new()
 		b.text = NPC_NAMES[i] + " — Profil"
-		b.custom_minimum_size.y = 48
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size.y = 84
 		b.pressed.connect(func(): show_npc_profile(i))
-		root.add_child(b)
+		card.add_child(b)
 	var notes = Label.new()
 	notes.text = "Catatan: " + school_log + "\nAgenda: " + school_event_today
 	notes.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -202,6 +216,13 @@ func show_npc_profile(index: int):
 	var d = AcceptDialog.new()
 	d.title = "Profil NPC"
 	d.dialog_text = NPC_NAMES[index] + "\nUmur 15 • Kelas 10\nAktivitas: " + (npc_activities[index] if npc_activities.size()>index else "Beraktivitas di sekolah") + "\nAktivitas sekolah: " + (npc_school_activities[index] if npc_school_activities.size()>index else "Belajar")
+	var portrait = TextureRect.new()
+	portrait.custom_minimum_size = Vector2(180, 180)
+	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	if ResourceLoader.exists(npc_portrait_paths[index]):
+		portrait.texture = load(npc_portrait_paths[index])
+	d.add_child(portrait)
 	add_child(d)
 	d.popup_centered()
 
