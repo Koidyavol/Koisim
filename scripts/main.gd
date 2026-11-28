@@ -180,25 +180,31 @@ func show_prolog(n: String, g: String):
 
 func show_main_menu(n: String, g: String):
 	clear_screen()
+	var scroll = ScrollContainer.new()
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(scroll)
 	var root = VBoxContainer.new()
-	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	root.add_theme_constant_override("separation", 14)
-	root.add_theme_constant_override("margin_left", 24)
-	root.add_theme_constant_override("margin_right", 24)
-	root.add_theme_constant_override("margin_top", 28)
-	root.add_theme_constant_override("margin_bottom", 28)
-	add_child(root)
+	root.add_theme_constant_override("margin_left", 18)
+	root.add_theme_constant_override("margin_right", 18)
+	root.add_theme_constant_override("margin_top", 20)
+	root.add_theme_constant_override("margin_bottom", 20)
+	scroll.add_child(root)
 
+	var header_row = HBoxContainer.new()
+	root.add_child(header_row)
 	var header = PanelContainer.new()
+	header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_theme_stylebox_override("panel", panel_style(PANEL, 18))
-	root.add_child(header)
+	header_row.add_child(header)
 	var headbox = VBoxContainer.new()
 	headbox.add_theme_constant_override("separation", 6)
 	header.add_child(headbox)
 	var name_label = Label.new()
 	name_label.text = n
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_label.add_theme_font_size_override("font_size", 30)
+	name_label.add_theme_font_size_override("font_size", 28)
 	name_label.add_theme_color_override("font_color", ACCENT)
 	headbox.add_child(name_label)
 	var age_label = Label.new()
@@ -206,6 +212,23 @@ func show_main_menu(n: String, g: String):
 	age_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	age_label.add_theme_font_size_override("font_size", 18)
 	headbox.add_child(age_label)
+	var menu_button = Button.new()
+	menu_button.text = "☰"
+	menu_button.custom_minimum_size = Vector2(58, 58)
+	menu_button.add_theme_font_size_override("font_size", 28)
+	header_row.add_child(menu_button)
+	var popup = PopupMenu.new()
+	popup.add_item("Sekolah", 0)
+	popup.add_item("Pekerjaan", 1)
+	popup.add_item("Hubungan", 2)
+	popup.add_item("Lingkungan", 3)
+	popup.add_item("Aktivitas", 4)
+	root.add_child(popup)
+	menu_button.pressed.connect(func(): popup.popup(Rect2i(menu_button.get_global_position(), Vector2(220, 0))))
+	popup.id_pressed.connect(func(id):
+		var choices = ["Sekolah", "Pekerjaan", "Hubungan", "Lingkungan", "Aktivitas"]
+		show_menu_notice(choices[id])
+	)
 
 	var stats_title = Label.new()
 	stats_title.text = "STATISTIK"
@@ -223,29 +246,29 @@ func show_main_menu(n: String, g: String):
 	add_stat_bar(stats, "Kebahagiaan", 75, Color("#f472b6"))
 	add_stat_bar(stats, "Karisma", 50, Color("#a78bfa"))
 
-	var info = Label.new()
-	info.text = "Kamu baru saja memulai kehidupan di desa ini."
-	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	info.add_theme_color_override("font_color", MUTED)
-	root.add_child(info)
+	var notes_title = Label.new()
+	notes_title.text = "CATATAN AKTIVITAS"
+	notes_title.add_theme_font_size_override("font_size", 22)
+	root.add_child(notes_title)
+	var notes_panel = PanelContainer.new()
+	notes_panel.add_theme_stylebox_override("panel", panel_style(PANEL, 18))
+	root.add_child(notes_panel)
+	var notes = VBoxContainer.new()
+	notes.add_theme_constant_override("separation", 8)
+	notes_panel.add_child(notes)
+	var note = Label.new()
+	note.text = "Hari pertama\nKamu baru saja tiba di desa. Hari ini masih belum ada aktivitas."
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.add_theme_font_size_override("font_size", 17)
+	notes.add_child(note)
 
-	var menu_title = Label.new()
-	menu_title.text = "MENU"
-	menu_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	menu_title.add_theme_font_size_override("font_size", 22)
-	root.add_child(menu_title)
-	var menu = GridContainer.new()
-	menu.columns = 2
-	menu.add_theme_constant_override("h_separation", 10)
-	menu.add_theme_constant_override("v_separation", 10)
-	root.add_child(menu)
-	for item in ["Profil", "Sekolah / Pekerjaan", "Hubungan", "Lingkungan", "Aktivitas", "Pengaturan"]:
-		var b = Button.new()
-		b.text = item
-		b.custom_minimum_size = Vector2(0, 64)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 18)
-		menu.add_child(b)
+func show_menu_notice(menu_name: String):
+	var dialog = AcceptDialog.new()
+	dialog.title = menu_name
+	dialog.dialog_text = menu_name + " belum tersedia. Sistem ini akan ditambahkan berikutnya."
+	add_child(dialog)
+	dialog.popup_centered()
+	dialog.confirmed.connect(func(): dialog.queue_free())
 
 func add_stat_bar(parent: VBoxContainer, stat_name: String, value: int, color: Color):
 	var row = VBoxContainer.new()
