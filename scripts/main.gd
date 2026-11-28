@@ -29,6 +29,11 @@ var revealed := 0
 var typing_speed := 35.0
 var typing_accum := 0.0
 var typing_done := false
+var player_name := ""
+var player_gender := "Laki-laki"
+var npc_turn := 1
+var npc_activities: Array[String] = []
+var activity_pool := ["Belajar di perpustakaan", "Bekerja di toko", "Membantu keluarga", "Berjalan di desa", "Berbelanja di pasar", "Berlatih olahraga", "Memasak di rumah", "Mengunjungi teman", "Bersantai di taman", "Membersihkan rumah", "Membaca buku", "Memancing di sungai", "Menjaga kebun", "Mengikuti kegiatan desa", "Beristirahat di rumah"]
 
 func _ready():
 	build_creation_screen()
@@ -192,6 +197,10 @@ func show_prolog(n: String, g: String):
 	root.add_child(continue_button)
 
 func show_main_menu(n: String, g: String):
+	player_name = n
+	player_gender = g
+	if npc_activities.size() != 10:
+		roll_npc_activities()
 	clear_screen()
 	var scroll = ScrollContainer.new()
 	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -225,6 +234,11 @@ func show_main_menu(n: String, g: String):
 	age_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	age_label.add_theme_font_size_override("font_size", 18)
 	headbox.add_child(age_label)
+	var turn_button = Button.new()
+	turn_button.text = "Turn berikutnya"
+	turn_button.custom_minimum_size = Vector2(120, 58)
+	turn_button.pressed.connect(next_npc_turn)
+	header_row.add_child(turn_button)
 	var menu_button = Button.new()
 	menu_button.text = "☰"
 	menu_button.custom_minimum_size = Vector2(58, 58)
@@ -289,7 +303,7 @@ func show_main_menu(n: String, g: String):
 		npc_name.add_theme_font_size_override("font_size", 18)
 		info.add_child(npc_name)
 		var desc = Label.new()
-		desc.text = "Warga desa • 18 tahun"
+		desc.text = "Warga desa • 18 tahun\n" + npc_activities[i]
 		desc.add_theme_color_override("font_color", MUTED)
 		info.add_child(desc)
 		var details = Button.new()
@@ -308,10 +322,22 @@ func show_main_menu(n: String, g: String):
 	notes.add_theme_constant_override("separation", 8)
 	notes_panel.add_child(notes)
 	var note = Label.new()
-	note.text = "Hari pertama\nKamu baru saja tiba di desa. Hari ini masih belum ada aktivitas."
+	note.text = "Turn " + str(npc_turn) + "\\n" + "Aktivitas warga diperbarui setiap turn. Tekan Turn berikutnya untuk melihat perubahan."
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.add_theme_font_size_override("font_size", 17)
 	notes.add_child(note)
+
+func next_npc_turn():
+	npc_turn += 1
+	roll_npc_activities()
+	show_main_menu(player_name, player_gender)
+
+func roll_npc_activities():
+	npc_activities.clear()
+	var shuffled = activity_pool.duplicate()
+	shuffled.shuffle()
+	for i in range(10):
+		npc_activities.append(shuffled[i])
 
 func show_npc_profile(index: int):
 	var dialog = AcceptDialog.new()
@@ -335,7 +361,7 @@ func show_npc_profile(index: int):
 	name_label.add_theme_color_override("font_color", ACCENT)
 	box.add_child(name_label)
 	var age = Label.new()
-	age.text = "Umur: 18 tahun"
+	age.text = "Umur: 18 tahun  •  Turn " + str(npc_turn)\n"Aktivitas: " + npc_activities[index]
 	age.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(age)
 	var stats_box = VBoxContainer.new()
