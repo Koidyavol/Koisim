@@ -182,41 +182,99 @@ func show_main_menu(n: String, g: String):
 	clear_screen()
 	var root = VBoxContainer.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.add_theme_constant_override("separation", 24)
-	root.add_theme_constant_override("margin_left", 40)
-	root.add_theme_constant_override("margin_right", 40)
-	root.add_theme_constant_override("margin_top", 60)
-	root.add_theme_constant_override("margin_bottom", 60)
+	root.add_theme_constant_override("separation", 14)
+	root.add_theme_constant_override("margin_left", 24)
+	root.add_theme_constant_override("margin_right", 24)
+	root.add_theme_constant_override("margin_top", 28)
+	root.add_theme_constant_override("margin_bottom", 28)
 	add_child(root)
-	var title = Label.new()
-	title.text = "KOI LIFE"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 38)
-	title.add_theme_color_override("font_color", ACCENT)
-	root.add_child(title)
-	var welcome = Label.new()
-	welcome.text = "Selamat datang, " + n + "!\nDesa barumu menanti."
-	welcome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	welcome.add_theme_font_size_override("font_size", 24)
-	root.add_child(welcome)
-	var spacer = Control.new()
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.add_child(spacer)
-	var menu_label = Label.new()
-	menu_label.text = "MENU UTAMA"
-	menu_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	menu_label.add_theme_font_size_override("font_size", 28)
-	root.add_child(menu_label)
-	var start_button = Button.new()
-	start_button.text = "Mulai Kehidupan"
-	start_button.custom_minimum_size.y = 80
-	start_button.add_theme_font_size_override("font_size", 24)
-	root.add_child(start_button)
-	var profile = Label.new()
-	profile.text = "Nama: " + n + "\nJenis kelamin: " + g
-	profile.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	profile.add_theme_font_size_override("font_size", 18)
-	root.add_child(profile)
+
+	var header = PanelContainer.new()
+	header.add_theme_stylebox_override("panel", panel_style(PANEL, 18))
+	root.add_child(header)
+	var headbox = VBoxContainer.new()
+	headbox.add_theme_constant_override("separation", 6)
+	header.add_child(headbox)
+	var name_label = Label.new()
+	name_label.text = n
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_label.add_theme_font_size_override("font_size", 30)
+	name_label.add_theme_color_override("font_color", ACCENT)
+	headbox.add_child(name_label)
+	var age_label = Label.new()
+	age_label.text = "Umur: 18 tahun  |  " + g
+	age_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	age_label.add_theme_font_size_override("font_size", 18)
+	headbox.add_child(age_label)
+
+	var stats_title = Label.new()
+	stats_title.text = "STATISTIK"
+	stats_title.add_theme_font_size_override("font_size", 24)
+	root.add_child(stats_title)
+	var stats_panel = PanelContainer.new()
+	stats_panel.add_theme_stylebox_override("panel", panel_style(PANEL, 18))
+	root.add_child(stats_panel)
+	var stats = VBoxContainer.new()
+	stats.add_theme_constant_override("separation", 12)
+	stats_panel.add_child(stats)
+	add_stat_bar(stats, "Kesehatan", 100, Color("#ef7373"))
+	add_stat_bar(stats, "Kecerdasan", 50, Color("#7c9cff"))
+	add_stat_bar(stats, "Kekuatan", 50, Color("#f59e0b"))
+	add_stat_bar(stats, "Kebahagiaan", 75, Color("#f472b6"))
+	add_stat_bar(stats, "Karisma", 50, Color("#a78bfa"))
+
+	var info = Label.new()
+	info.text = "Kamu baru saja memulai kehidupan di desa ini."
+	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info.add_theme_color_override("font_color", MUTED)
+	root.add_child(info)
+
+	var menu_title = Label.new()
+	menu_title.text = "MENU"
+	menu_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	menu_title.add_theme_font_size_override("font_size", 22)
+	root.add_child(menu_title)
+	var menu = GridContainer.new()
+	menu.columns = 2
+	menu.add_theme_constant_override("h_separation", 10)
+	menu.add_theme_constant_override("v_separation", 10)
+	root.add_child(menu)
+	for item in ["Profil", "Sekolah / Pekerjaan", "Hubungan", "Lingkungan", "Aktivitas", "Pengaturan"]:
+		var b = Button.new()
+		b.text = item
+		b.custom_minimum_size = Vector2(0, 64)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", 18)
+		menu.add_child(b)
+
+func add_stat_bar(parent: VBoxContainer, stat_name: String, value: int, color: Color):
+	var row = VBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	parent.add_child(row)
+	var line = HBoxContainer.new()
+	row.add_child(line)
+	var label = Label.new()
+	label.text = stat_name
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(label)
+	var value_label = Label.new()
+	value_label.text = str(value) + "/100"
+	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	line.add_child(value_label)
+	var bar = ProgressBar.new()
+	bar.min_value = 0
+	bar.max_value = 100
+	bar.value = value
+	bar.show_percentage = false
+	bar.custom_minimum_size.y = 18
+	var fill = StyleBoxFlat.new()
+	fill.bg_color = color
+	fill.corner_radius_top_left = 8
+	fill.corner_radius_top_right = 8
+	fill.corner_radius_bottom_left = 8
+	fill.corner_radius_bottom_right = 8
+	bar.add_theme_stylebox_override("fill", fill)
+	row.add_child(bar)
 
 func clear_screen():
 	for child in get_children():
