@@ -5,6 +5,19 @@ const PANEL = Color("#1f2937")
 const ACCENT = Color("#7c9cff")
 const TEXT = Color("#f3f4f6")
 const MUTED = Color("#9ca3af")
+const NPC_NAMES = ["Haruto Sato", "Yui Tanaka", "Ren Suzuki", "Aoi Nakamura", "Sora Watanabe", "Hina Kobayashi", "Riku Ito", "Mei Yamamoto", "Kaito Mori", "Akari Kato"]
+const NPC_IMAGES = [
+	"res://assets/prolog/characters/IMG-20261127-WA0133.jpg",
+	"res://assets/prolog/characters/IMG-20261127-WA1940.jpg",
+	"res://assets/prolog/characters/IMG-20261127-WA2506.jpg",
+	"res://assets/prolog/characters/IMG-20261127-WA4275.jpg",
+	"res://assets/prolog/characters/IMG-20261127-WA4943.jpg",
+	"res://assets/prolog/characters/IMG-20261127-WA5875.jpg",
+	"res://assets/prolog/characters/IMG-20261127-WA7158.jpg",
+	"res://assets/prolog/characters/IMG-20261127-WA7291.jpg",
+	"res://assets/prolog/characters/IMG-20261127-WA9382.jpg",
+	"res://assets/prolog/characters/IMG-20261127-WA9882.jpg"
+]
 const PROLOG_IMAGE = "res://assets/prolog/Gemini_Generated_Image_mn12xemn12xemn12.jpeg"
 
 var nama_input: LineEdit
@@ -246,6 +259,44 @@ func show_main_menu(n: String, g: String):
 	add_stat_bar(stats, "Kebahagiaan", 75, Color("#f472b6"))
 	add_stat_bar(stats, "Karisma", 50, Color("#a78bfa"))
 
+
+	var npc_title = Label.new()
+	npc_title.text = "WARGA DESA"
+	npc_title.add_theme_font_size_override("font_size", 22)
+	root.add_child(npc_title)
+	var npc_panel = PanelContainer.new()
+	npc_panel.add_theme_stylebox_override("panel", panel_style(PANEL, 18))
+	root.add_child(npc_panel)
+	var npc_list = VBoxContainer.new()
+	npc_list.add_theme_constant_override("separation", 8)
+	npc_panel.add_child(npc_list)
+	for i in range(10):
+		var npc_row = HBoxContainer.new()
+		npc_row.add_theme_constant_override("separation", 10)
+		npc_list.add_child(npc_row)
+		var portrait = TextureRect.new()
+		portrait.custom_minimum_size = Vector2(72, 72)
+		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		var path = NPC_IMAGES[i]
+		if ResourceLoader.exists(path): portrait.texture = load(path)
+		npc_row.add_child(portrait)
+		var info = VBoxContainer.new()
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		npc_row.add_child(info)
+		var npc_name = Label.new()
+		npc_name.text = NPC_NAMES[i]
+		npc_name.add_theme_font_size_override("font_size", 18)
+		info.add_child(npc_name)
+		var desc = Label.new()
+		desc.text = "Warga desa • 18 tahun"
+		desc.add_theme_color_override("font_color", MUTED)
+		info.add_child(desc)
+		var details = Button.new()
+		details.text = "Profil"
+		details.pressed.connect(func(): show_npc_profile(i))
+		npc_row.add_child(details)
+
 	var notes_title = Label.new()
 	notes_title.text = "CATATAN AKTIVITAS"
 	notes_title.add_theme_font_size_override("font_size", 22)
@@ -261,6 +312,14 @@ func show_main_menu(n: String, g: String):
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.add_theme_font_size_override("font_size", 17)
 	notes.add_child(note)
+
+func show_npc_profile(index: int):
+	var dialog = AcceptDialog.new()
+	dialog.title = NPC_NAMES[index]
+	dialog.dialog_text = "Nama: " + NPC_NAMES[index] + "\\nUmur: 18 tahun\\nKesehatan: 100\\nKecerdasan: " + str(40 + index * 3) + "\\nKekuatan: " + str(45 + index * 2) + "\\nKebahagiaan: 70\\nKarisma: " + str(50 + index)
+	add_child(dialog)
+	dialog.popup_centered()
+	dialog.confirmed.connect(func(): dialog.queue_free())
 
 func show_menu_notice(menu_name: String):
 	var dialog = AcceptDialog.new()
