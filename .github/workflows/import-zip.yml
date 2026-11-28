@@ -2,8 +2,7 @@ name: Import ZIP and replace repository
 
 on:
   push:
-    paths:
-      - 'koi-import.zip'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -17,7 +16,11 @@ jobs:
         run: |
           python3 - <<'PY'
           import os, shutil, zipfile
-          archive = "koi-import.zip"
+          candidates = [x for x in os.listdir(".") if x.lower().endswith(".zip") and x.lower() != "koi-import.zip"]
+          archive = "koi-import.zip" if os.path.exists("koi-import.zip") else (candidates[0] if candidates else None)
+          if archive is None:
+              print("No import ZIP found; exiting.")
+              raise SystemExit(0)
           temp = "/tmp/koi-import"
           os.makedirs(temp, exist_ok=True)
           with zipfile.ZipFile(archive) as z:
