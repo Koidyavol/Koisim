@@ -210,6 +210,8 @@ func show_main_menu(n: String, g: String):
 	player_gender = g
 	if npc_activities.size() != 10:
 		roll_npc_activities()
+	if npc_schools.size() != 10:
+		initialize_npc_schools()
 	clear_screen()
 	var scroll = ScrollContainer.new()
 	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -341,7 +343,10 @@ func show_main_menu(n: String, g: String):
 
 func next_npc_turn():
 	npc_turn += 1
+	school_action_used = false
 	roll_npc_activities()
+	roll_school_activities()
+	school_event_today = school_events[randi() % school_events.size()]
 	show_main_menu(player_name, player_gender)
 
 func roll_npc_activities():
@@ -373,7 +378,7 @@ func show_npc_profile(index: int):
 	name_label.add_theme_color_override("font_color", ACCENT)
 	box.add_child(name_label)
 	var age = Label.new()
-	age.text = "Umur: 15 tahun  •  Turn " + str(npc_turn) + "\\nAktivitas: " + npc_activities[index]
+	age.text = "Umur: 15 tahun • Kelas 10 • Turn " + str(npc_turn) + "\\nSekolah: " + npc_schools[index]["school"] + "\\nNilai rata-rata: " + str(npc_schools[index]["scores"]) + "\\nEkstrakurikuler: " + npc_schools[index]["club"] + "\\nAktivitas sekolah: " + npc_school_activities[index] + "\\nAktivitas harian: " + npc_activities[index]
 	age.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(age)
 	var stats_box = VBoxContainer.new()
