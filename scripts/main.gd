@@ -35,15 +35,23 @@ var npc_turn := 1
 var npc_activities: Array[String] = []
 const SCHOOL_IMAGE = "res://assets/sekolah/sma/sma.jpg"
 
-var school_type := ""
+
+var player_school_stats = {"Kesehatan":100,"Kecerdasan":50,"Kekuatan":50,"Kebahagiaan":75,"Karisma":50}
+var school_attendance = 0
+var school_tasks = []
+var school_club = "Belum ikut"
+var school_subjects = ["Matematika","Bahasa","Sains","Sejarah","Ekonomi"]
+var school_subject_scores = {"Matematika":60,"Bahasa":65,"Sains":60,"Sejarah":60,"Ekonomi":60}
+var school_log = "Belum ada aktivitas sekolah."
+\nvar school_type := "SMA"
 var school_major := "Umum"
 var school_grade := 10
-var school_scores := {"Matematika": 60, "Bahasa": 65, "Sains": 60, "Produktif": 65}
+var school_scores := {"Matematika": 60, "Bahasa": 65, "Sains": 60, "Sejarah": 60, "Ekonomi": 60}
 var school_events := ["Guru memberi tugas kelompok", "Ada kuis mendadak", "Persiapan festival sekolah", "Kegiatan olahraga antarkelas", "Presentasi proyek", "Perpustakaan mengadakan kegiatan"]
 var npc_schools: Array[Dictionary] = []
 var npc_school_activities: Array[String] = []
 var school_action_used := false
-var school_event_today := ""
+var school_event_today := ""\nvar school_activity_choices = ["Belajar Matematika","Belajar Bahasa","Belajar Sains","Belajar Sejarah","Belajar Ekonomi","Mengerjakan tugas","Ikut klub","Istirahat saat jam kosong"]
 var activity_pool := ["Belajar di perpustakaan", "Bekerja di toko", "Membantu keluarga", "Berjalan di desa", "Berbelanja di pasar", "Berlatih olahraga", "Memasak di rumah", "Mengunjungi teman", "Bersantai di taman", "Membersihkan rumah", "Membaca buku", "Memancing di sungai", "Menjaga kebun", "Mengikuti kegiatan desa", "Beristirahat di rumah"]
 
 func _ready():
@@ -397,70 +405,92 @@ func show_npc_profile(index: int):
 
 func show_school_menu():
 	var dialog = AcceptDialog.new()
-	dialog.title = "Sekolah • Kelas " + str(school_grade)
+	dialog.title = "SMA • Kelas 10"
 	dialog.dialog_text = ""
-	dialog.min_size = Vector2i(360, 600)
+	dialog.min_size = Vector2i(360, 650)
 	var box = VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
 	dialog.add_child(box)
 	var intro = Label.new()
-	intro.text = "Umur 15 • Kelas 10\\nSekolah: " + (school_type if school_type != "" else "Belum dipilih") + "\\nJurusan: " + school_major
+	intro.text = "SMA Sakura • Kelas 10\\nHari ke-" + str(npc_turn) + " | Kehadiran: " + str(school_attendance) + " hari\\nKlub: " + school_club
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(intro)
-	var school_image = TextureRect.new()
-	school_image.custom_minimum_size = Vector2(0, 180)
-	school_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	school_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	if ResourceLoader.exists(SCHOOL_IMAGE):
-		school_image.texture = load(SCHOOL_IMAGE)
-	box.add_child(school_image)
-	var score_label = Label.new()
-	score_label.text = "Nilai\\nMatematika %d • Bahasa %d • Sains %d • Produktif %d" % [school_scores["Matematika"], school_scores["Bahasa"], school_scores["Sains"], school_scores["Produktif"]]
-	score_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(score_label)
-	var event_label = Label.new()
-	event_label.text = "Event: " + (school_event_today if school_event_today != "" else school_events[randi() % school_events.size()])
-	event_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(event_label)
-	for choice in ["SMA", "SMK • TKJ", "SMK • RPL", "SMK • Akuntansi", "SMK • Desain"]:
-		var btn = Button.new()
-		btn.text = "Pilih " + choice
-		btn.pressed.connect(func():
-			school_type = "SMA" if choice == "SMA" else "SMK"
-			school_major = "Umum" if choice == "SMA" else choice.replace("SMK • ", "")
-			dialog.queue_free()
-			show_school_menu()
-		)
-		box.add_child(btn)
-	var study = Button.new()
-	study.text = "Belajar • +nilai"
-	study.disabled = school_action_used
-	study.pressed.connect(func():
+	var image = TextureRect.new()
+	image.custom_minimum_size = Vector2(0,180)
+	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	if ResourceLoader.exists(SCHOOL_IMAGE): image.texture = load(SCHOOL_IMAGE)
+	box.add_child(image)
+	var scores = Label.new()
+	scores.text = "NILAI\\n" + " • ".join(["%s %d" % [k, school_scores[k]] for k in school_scores])
+	scores.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(scores)
+	var event = Label.new()
+	event.text = "Agenda hari ini: " + (school_event_today if school_event_today != "" else "Belum dimulai")
+	event.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(event)
+	var task_label = Label.new()
+	task_label.text = "Tugas: " + ("Tidak ada" if school_tasks.is_empty() else " • ".join(school_tasks))
+	task_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(task_label)
+	var act = Label.new()
+	act.text = "Aktivitas hari ini: " + school_log
+	act.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(act)
+	var attend = Button.new()
+	attend.text = "Masuk sekolah / Absensi"
+	attend.disabled = school_action_used
+	attend.pressed.connect(func():
 		if not school_action_used:
-			for key in school_scores:
-				school_scores[key] = min(100, school_scores[key] + randi_range(2, 5))
+			school_attendance += 1
 			school_action_used = true
+			school_log = "Menghadiri pelajaran dan mengikuti agenda kelas."
+			player_school_stats["Kebahagiaan"] = min(100, player_school_stats["Kebahagiaan"]+1)
 			dialog.queue_free()
-			show_school_menu()
-	)
-	box.add_child(study)
-	var club = Button.new()
-	club.text = "Ikut ekstrakurikuler"
-	club.disabled = school_action_used
-	club.pressed.connect(func():
+			show_school_menu())
+	box.add_child(attend)
+	for subject in school_subjects:
+		var study_btn = Button.new()
+		study_btn.text = "Belajar " + subject + " (+nilai)"
+		study_btn.disabled = school_action_used
+		study_btn.pressed.connect(func():
+			if not school_action_used:
+				school_scores[subject] = min(100, school_scores[subject]+randi_range(2,5))
+				player_school_stats["Kecerdasan"] = min(100,player_school_stats["Kecerdasan"]+1)
+				school_action_used = true
+				school_log = "Belajar " + subject + "."
+				dialog.queue_free()
+				show_school_menu())
+		box.add_child(study_btn)
+	var task_btn = Button.new()
+	task_btn.text = "Kerjakan tugas"
+	task_btn.disabled = school_action_used or school_tasks.is_empty()
+	task_btn.pressed.connect(func():
+		if not school_action_used and not school_tasks.is_empty():
+			school_tasks.pop_front()
+			school_scores["Bahasa"] = min(100,school_scores["Bahasa"]+3)
+			school_scores["Sains"] = min(100,school_scores["Sains"]+2)
+			school_action_used = true
+			school_log = "Menyelesaikan tugas sekolah."
+			dialog.queue_free()
+			show_school_menu())
+	box.add_child(task_btn)
+	var club_btn = Button.new()
+	club_btn.text = "Pilih / ikut ekstrakurikuler"
+	club_btn.disabled = school_action_used
+	club_btn.pressed.connect(func():
 		if not school_action_used:
+			school_club = ["Basket","Seni","Musik","Literasi","Sains","Fotografi"][randi()%6]
+			player_school_stats["Kebahagiaan"] = min(100,player_school_stats["Kebahagiaan"]+2)
+			player_school_stats["Kekuatan"] = min(100,player_school_stats["Kekuatan"]+1)
 			school_action_used = true
-			school_scores["Kebugaran"] = min(100, school_scores.get("Kebugaran", 50) + 3)
+			school_log = "Mengikuti klub " + school_club + "."
 			dialog.queue_free()
-			show_school_menu()
-	)
-	box.add_child(club)
+			show_school_menu())
+	box.add_child(club_btn)
 	var classmates = Button.new()
-	classmates.text = "Lihat aktivitas teman sekelas"
-	classmates.pressed.connect(func():
-		dialog.queue_free()
-		show_classmates()
-	)
+	classmates.text = "Lihat teman sekelas"
+	classmates.pressed.connect(func(): dialog.queue_free(); show_classmates())
 	box.add_child(classmates)
 	var close = Button.new()
 	close.text = "Tutup"
@@ -469,81 +499,19 @@ func show_school_menu():
 	add_child(dialog)
 	dialog.popup_centered()
 
-func show_classmates():
-	var dialog = AcceptDialog.new()
-	dialog.title = "Teman sekelas • Kelas 10"
-	dialog.dialog_text = ""
-	dialog.min_size = Vector2i(350, 500)
-	var box = VBoxContainer.new()
-	box.add_theme_constant_override("separation", 8)
-	dialog.add_child(box)
+func initialize_npc_schools():
+	npc_schools.clear()
 	for i in range(10):
-		var row = Label.new()
-		row.text = NPC_NAMES[i] + " • " + npc_schools[i]["school"] + "\\n" + npc_school_activities[i] + " • nilai " + str(npc_schools[i]["scores"])
-		row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		box.add_child(row)
-	var close = Button.new()
-	close.text = "Tutup"
-	close.pressed.connect(func(): dialog.queue_free())
-	box.add_child(close)
-	add_child(dialog)
-	dialog.popup_centered()
+		npc_schools.append({"school":"SMA Sakura","scores":{"Matematika":randi_range(50,90),"Bahasa":randi_range(50,90),"Sains":randi_range(50,90)},"club":["Basket","Seni","Musik","Literasi","Sains"][i%5]})
+	roll_school_activities()
 
-func show_menu_notice(menu_name: String):
-	var dialog = AcceptDialog.new()
-	dialog.title = menu_name
-	dialog.dialog_text = menu_name + " belum tersedia. Sistem ini akan ditambahkan berikutnya."
-	add_child(dialog)
-	dialog.popup_centered()
-	dialog.confirmed.connect(func(): dialog.queue_free())
+func roll_school_activities():
+	npc_school_activities.clear()
+	var actions = ["Belajar di kelas","Mengerjakan tugas","Berlatih klub","Membaca di perpustakaan","Berbincang saat istirahat","Menyiapkan presentasi","Mengikuti olahraga"]
+	for i in range(10):
+		npc_school_activities.append(actions[randi()%actions.size()])
+	if randi()%4 == 0:
+		school_tasks.append("Tugas " + school_subjects[randi()%school_subjects.size()])
+	if school_tasks.size()>3:
+		school_tasks.pop_front()
 
-func add_stat_bar(parent: VBoxContainer, stat_name: String, value: int, color: Color):
-	var row = VBoxContainer.new()
-	row.add_theme_constant_override("separation", 4)
-	parent.add_child(row)
-	var line = HBoxContainer.new()
-	row.add_child(line)
-	var label = Label.new()
-	label.text = stat_name
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	line.add_child(label)
-	var value_label = Label.new()
-	value_label.text = str(value) + "/100"
-	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	line.add_child(value_label)
-	var bar = ProgressBar.new()
-	bar.min_value = 0
-	bar.max_value = 100
-	bar.value = value
-	bar.show_percentage = false
-	bar.custom_minimum_size.y = 18
-	var fill = StyleBoxFlat.new()
-	fill.bg_color = color
-	fill.corner_radius_top_left = 8
-	fill.corner_radius_top_right = 8
-	fill.corner_radius_bottom_left = 8
-	fill.corner_radius_bottom_right = 8
-	bar.add_theme_stylebox_override("fill", fill)
-	row.add_child(bar)
-
-func clear_screen():
-	for child in get_children():
-		child.queue_free()
-	var bg = ColorRect.new()
-	bg.color = BG
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
-	bg.move_to_front()
-
-func panel_style(color: Color, radius: int) -> StyleBoxFlat:
-	var s = StyleBoxFlat.new()
-	s.bg_color = color
-	s.corner_radius_top_left = radius
-	s.corner_radius_top_right = radius
-	s.corner_radius_bottom_left = radius
-	s.corner_radius_bottom_right = radius
-	s.content_margin_left = 24
-	s.content_margin_right = 24
-	s.content_margin_top = 24
-	s.content_margin_bottom = 24
-	return s
