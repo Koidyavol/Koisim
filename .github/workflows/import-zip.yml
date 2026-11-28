@@ -1,0 +1,61 @@
+name: Import ZIP and replace repository
+
+on:
+  push:
+    paths:
+      - 'koi-import.zip'
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract and replace repo files
+        run: |
+          python3 - <<'PY'
+          import os, shutil, zipfile
+          archive = "koi-import.zip"
+          temp = "/tmp/koi-import"
+          os.makedirs(temp, exist_ok=True)
+          with zipfile.ZipFile(archive) as z:
+              for item in z.infolist():
+                  name = item.filename.replace("\\", "/")
+                  if name.startswith("/") or ".." in name.split("/"):
+                      raise SystemExit("Unsafe path in ZIP")
+              z.extractall(temp)
+          # If ZIP contains one wrapper directory, use its contents.
+          entries = os.listdir(temp)
+          if len(entries) == 1 and os.path.isdir(os.path.join(temp, entries[0])):
+              source = os.path.join(temp, entries[0])
+          else:
+              source = temp
+          for name in os.listdir("."):
+              if name in (".git", ".github"):
+                  continue
+              if os.path.isdir(name) and not os.path.islink(name):
+                  shutil.rmtree(name)
+              else:
+                  os.remove(name)
+          for name in os.listdir(source):
+              target = os.path.join(".", name)
+              src = os.path.join(source, name)
+              if os.path.isdir(src):
+                  shutil.copytree(src, target, dirs_exist_ok=True)
+              else:
+                  shutil.copy2(src, target)
+          os.remove(archive)
+          PY
+      - name: Commit imported files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Import ZIP and replace repository files"
+            git push
+          fi
