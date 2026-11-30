@@ -37,6 +37,8 @@ jobs:
                   p=os.path.join('.',name)
                   shutil.rmtree(p) if os.path.isdir(p) and not os.path.islink(p) else os.remove(p)
               for name in os.listdir(source):
+                  if name == '.github':
+                      continue
                   p=os.path.join(source,name); dest=os.path.join('.',name)
                   shutil.copytree(p,dest,dirs_exist_ok=True) if os.path.isdir(p) else shutil.copy2(p,dest)
           os.remove(archive)
