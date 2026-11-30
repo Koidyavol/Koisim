@@ -65,7 +65,7 @@ func _ready():
 	bg.color = BG
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	bg.z_index = -10
+	bg.z_index = 0
 	add_child(bg)
 	# Build UI after the root Control has entered the scene tree.
 	call_deferred("build_creation_screen")
