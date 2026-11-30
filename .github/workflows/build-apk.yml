@@ -60,3 +60,5 @@ jobs:
         with:
           name: KoiLife-APK
           path: KoiLife.apk
+
+# Trigger APK build for imported project.
