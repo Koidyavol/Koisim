@@ -12,15 +12,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Safely extract and replace from ZIP
+      - name: Extract and replace from ZIP
         run: |
           python3 - <<'PY'
           import os, shutil, zipfile, tempfile
           zips = [f for f in os.listdir('.') if f.lower().endswith('.zip')]
           archive = 'koi-import.zip' if 'koi-import.zip' in zips else (zips[0] if zips else None)
           if not archive:
-              print('No ZIP found; nothing to import.')
-              raise SystemExit(0)
+              raise SystemExit('No import ZIP found.')
           with tempfile.TemporaryDirectory() as temp:
               with zipfile.ZipFile(archive) as z:
                   for item in z.infolist():
@@ -30,9 +29,8 @@ jobs:
                   z.extractall(temp)
               entries = os.listdir(temp)
               source = os.path.join(temp, entries[0]) if len(entries)==1 and os.path.isdir(os.path.join(temp, entries[0])) else temp
-              # Validate before touching the current repository.
               if not os.path.isfile(os.path.join(source, 'project.godot')):
-                  raise SystemExit('Import aborted: project.godot not found in extracted ZIP.')
+                  raise SystemExit('Import aborted: project.godot missing.')
               for name in os.listdir('.'):
                   if name in ('.git', '.github'):
                       continue
@@ -42,7 +40,7 @@ jobs:
                   p=os.path.join(source,name); dest=os.path.join('.',name)
                   shutil.copytree(p,dest,dirs_exist_ok=True) if os.path.isdir(p) else shutil.copy2(p,dest)
           os.remove(archive)
-          print('ZIP import validated and files replaced.')
+          print('ZIP import completed.')
           PY
       - name: Commit imported files
         run: |
