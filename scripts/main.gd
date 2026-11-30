@@ -65,8 +65,10 @@ func _ready():
 	bg.color = BG
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.z_index = -10
 	add_child(bg)
-	build_creation_screen()
+	# Build UI after the root Control has entered the scene tree.
+	call_deferred("build_creation_screen")
 
 func _process(delta):
 	if typing_label and not typing_done:
