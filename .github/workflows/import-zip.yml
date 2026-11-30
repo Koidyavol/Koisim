@@ -32,7 +32,7 @@ jobs:
               if not os.path.isfile(os.path.join(source, 'project.godot')):
                   raise SystemExit('Import aborted: project.godot missing.')
               for name in os.listdir('.'):
-                  if name in ('.git', '.github'):
+                  if name in ('.git', '.github', archive):
                       continue
                   p=os.path.join('.',name)
                   shutil.rmtree(p) if os.path.isdir(p) and not os.path.islink(p) else os.remove(p)
