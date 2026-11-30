@@ -12,44 +12,37 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extract and replace repo files
+      - name: Safely extract and replace from ZIP
         run: |
           python3 - <<'PY'
-          import os, shutil, zipfile
-          candidates = [x for x in os.listdir(".") if x.lower().endswith(".zip") and x.lower() != "koi-import.zip"]
-          archive = "koi-import.zip" if os.path.exists("koi-import.zip") else (candidates[0] if candidates else None)
-          if archive is None:
-              print("No import ZIP found; exiting.")
+          import os, shutil, zipfile, tempfile
+          zips = [f for f in os.listdir('.') if f.lower().endswith('.zip')]
+          archive = 'koi-import.zip' if 'koi-import.zip' in zips else (zips[0] if zips else None)
+          if not archive:
+              print('No ZIP found; nothing to import.')
               raise SystemExit(0)
-          temp = "/tmp/koi-import"
-          os.makedirs(temp, exist_ok=True)
-          with zipfile.ZipFile(archive) as z:
-              for item in z.infolist():
-                  name = item.filename.replace("\\", "/")
-                  if name.startswith("/") or ".." in name.split("/"):
-                      raise SystemExit("Unsafe path in ZIP")
-              z.extractall(temp)
-          # If ZIP contains one wrapper directory, use its contents.
-          entries = os.listdir(temp)
-          if len(entries) == 1 and os.path.isdir(os.path.join(temp, entries[0])):
-              source = os.path.join(temp, entries[0])
-          else:
-              source = temp
-          for name in os.listdir("."):
-              if name in (".git", ".github"):
-                  continue
-              if os.path.isdir(name) and not os.path.islink(name):
-                  shutil.rmtree(name)
-              else:
-                  os.remove(name)
-          for name in os.listdir(source):
-              target = os.path.join(".", name)
-              src = os.path.join(source, name)
-              if os.path.isdir(src):
-                  shutil.copytree(src, target, dirs_exist_ok=True)
-              else:
-                  shutil.copy2(src, target)
+          with tempfile.TemporaryDirectory() as temp:
+              with zipfile.ZipFile(archive) as z:
+                  for item in z.infolist():
+                      name = item.filename.replace('\\\\', '/')
+                      if name.startswith('/') or '..' in name.split('/'):
+                          raise SystemExit('Unsafe ZIP path rejected.')
+                  z.extractall(temp)
+              entries = os.listdir(temp)
+              source = os.path.join(temp, entries[0]) if len(entries)==1 and os.path.isdir(os.path.join(temp, entries[0])) else temp
+              # Validate before touching the current repository.
+              if not os.path.isfile(os.path.join(source, 'project.godot')):
+                  raise SystemExit('Import aborted: project.godot not found in extracted ZIP.')
+              for name in os.listdir('.'):
+                  if name in ('.git', '.github'):
+                      continue
+                  p=os.path.join('.',name)
+                  shutil.rmtree(p) if os.path.isdir(p) and not os.path.islink(p) else os.remove(p)
+              for name in os.listdir(source):
+                  p=os.path.join(source,name); dest=os.path.join('.',name)
+                  shutil.copytree(p,dest,dirs_exist_ok=True) if os.path.isdir(p) else shutil.copy2(p,dest)
           os.remove(archive)
+          print('ZIP import validated and files replaced.')
           PY
       - name: Commit imported files
         run: |
